@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "kv-lab"
 version = "0.1.0"
-description = "Exact analytical Transformer KV-cache sizing, roofline analysis, and PagedAttention simulator."
+description = "Analytical Transformer KV-cache sizing, roofline analysis, and PagedAttention simulator."
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "MA ZIYE" }]

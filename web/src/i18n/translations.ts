@@ -128,7 +128,7 @@ export const TRANSLATIONS: Record<Locale, Translation> = {
       title: 'Transformer Inference Physics & KV-Cache Lab',
       subtitle: 'First-principles memory budgets, roofline bottlenecks, and block allocation.',
       intro:
-        'Every number below is computed analytically from published model configs and dense GPU datasheet limits—no synthetic benchmarks, no lookup tables. Adjust parallelism, quantization, context, or batch size to see exactly where VRAM fills up and whether decode hits the memory wall.',
+        'Memory sizes follow exactly from published model configs. Latency and cost are estimates: by default they assume 55% of peak compute and 70% of peak memory bandwidth, and real servers are slower. Change parallelism, quantization, context or batch size to see where VRAM fills up and whether decode hits the memory wall.',
     },
     controls: {
       sectionLabel: 'Configuration',
@@ -230,12 +230,12 @@ export const TRANSLATIONS: Record<Locale, Translation> = {
       poolNote: 'Shared deterministic pool: 512 tokens (32 physical blocks of 16 tokens), identical request stream.',
     },
     caveats: {
-      title: 'Model Assumptions & Honest Limitations',
+      title: 'Assumptions and limits',
       formulaTitle: 'Core Equations',
       items: [
         {
           heading: 'Dense Tensor Core peaks only',
-          body: 'GPU specs exclude 2:4 structured sparsity marketing numbers. Real serving engines typically sustain 45–65% MFU in prefill and 60–80% HBM bandwidth utilization during decode.',
+          body: 'GPU specs exclude the 2:4 structured sparsity numbers. Compared with NVIDIA’s published TensorRT-LLM results on H100, the estimated time per output token is 14.5% too short at 2 requests/s (median of 6 settings) and 30.5% too short over all 36 published settings.',
         },
         {
           heading: 'No kernel launch or communication latency',
@@ -254,7 +254,7 @@ export const TRANSLATIONS: Record<Locale, Translation> = {
           body: 'Speculative decoding, prefix caching, disaggregated prefill/decode pools, and FlashAttention tiling IO are outside this single-pass analytical model.',
         },
       ],
-      footerNote: 'Independent analytical tool by MA ZIYE. All specs cited from public model configs and hardware datasheets.',
+      footerNote: 'Independent analytical tool by MA ZIYE. Specs come from public model configs and hardware datasheets; hourly prices are examples to replace with your own.',
     },
   },
   zh: {
@@ -268,7 +268,7 @@ export const TRANSLATIONS: Record<Locale, Translation> = {
       title: 'Transformer 推理物理与 KV-Cache 实验室',
       subtitle: '基于第一性原理的显存预算、Roofline 瓶颈分析与块分配模拟。',
       intro:
-        '页面中每一个数字都直接由公开模型配置和 GPU 数据手册峰值推导而来——没有虚构跑分，没有查表拟合。拖动并行度、量化精度、上下文长度或 Batch Size，实时观察显存耗尽边界以及 Decode 何时触及算力屋顶。',
+        '显存大小由公开的模型配置精确算出。延迟和成本是估算值：默认假设能用到 55% 的峰值算力和 70% 的峰值显存带宽，真实服务会更慢。调整并行度、量化精度、上下文长度或 Batch Size，可以看到显存在哪里用满，以及 Decode 何时受限于显存带宽。',
     },
     controls: {
       sectionLabel: '配置参数',
@@ -370,12 +370,12 @@ export const TRANSLATIONS: Record<Locale, Translation> = {
       poolNote: '公平确定性对比：总容量 512 token（32 个 16-token 物理块），完全相同的请求序列。',
     },
     caveats: {
-      title: '模型假设与真实局限',
+      title: '模型假设与局限',
       formulaTitle: '核心公式',
       items: [
         {
           heading: '仅使用稠密 Tensor Core 峰值',
-          body: 'GPU 参数排除了 2:4 稀疏营销峰值。实际推理引擎在 Prefill 阶段通常维持 45–65% MFU，在 Decode 阶段维持 60–80% HBM 带宽利用率。',
+          body: 'GPU 参数不含 2:4 稀疏峰值。与 NVIDIA 公布的 H100 TensorRT-LLM 实测相比，每个输出 token 的估算时间在每秒 2 个请求时偏短 14.5%（6 组设置的中位数），全部 36 组设置偏短 30.5%。',
         },
         {
           heading: '未计入 Kernel 启动与通信延迟',
@@ -394,7 +394,7 @@ export const TRANSLATIONS: Record<Locale, Translation> = {
           body: '投机解码、Prefix Cache 复用、PD 分离调度以及 FlashAttention 分块 IO 均不在此单步解析模型范围内。',
         },
       ],
-      footerNote: 'MA ZIYE 的独立分析工具。所有参数引自公开模型配置与硬件数据手册。',
+      footerNote: 'MA ZIYE 的独立分析工具。参数来自公开模型配置与硬件数据手册；每小时价格只是示例，请换成你自己的价格。',
     },
   },
   ja: {
@@ -408,7 +408,7 @@ export const TRANSLATIONS: Record<Locale, Translation> = {
       title: 'Transformer 推論物理・KV キャッシュ研究室',
       subtitle: '第一原理に基づく VRAM 予算、Roofline ボトルネック分析、ブロック割り当てシミュレーション。',
       intro:
-        'すべての数値は公開されているモデル構成と GPU データシートの密度ピーク値から解析的に算出しています。並列数・量子化・コンテキスト長・バッチサイズを動かして、VRAM の境界とデコード時の帯域律速を直感的に確認できます。',
+        'メモリ量は公開されているモデル構成から正確に計算しています。レイテンシとコストは推定値で、初期設定ではピーク演算性能の 55%、ピークメモリ帯域の 70% を使えると仮定しており、実際のサーバーはこれより遅くなります。並列数・量子化・コンテキスト長・バッチサイズを変えると、VRAM の境界とデコード時の帯域律速を確認できます。',
     },
     controls: {
       sectionLabel: '構成パラメータ',
@@ -515,7 +515,7 @@ export const TRANSLATIONS: Record<Locale, Translation> = {
       items: [
         {
           heading: 'Dense Tensor Core ピーク値のみ使用',
-          body: 'GPU 仕様は 2:4 スパースの公称値を除外しています。実運用の推論エンジンは prefill で 45–65% MFU、decode で 60–80% の帯域利用率が目安です。',
+          body: 'GPU 仕様は 2:4 スパースの公称値を除外しています。NVIDIA が公開している H100 での TensorRT-LLM の実測値と比べると、出力トークンあたりの推定時間は毎秒 2 リクエストで 14.5%（6 条件の中央値）、公開されている全 36 条件で 30.5% 短く出ます。',
         },
         {
           heading: 'カーネル起動・通信遅延は未考慮',
@@ -534,7 +534,7 @@ export const TRANSLATIONS: Record<Locale, Translation> = {
           body: '投機的デコード、Prefix キャッシング、Prefill/Decode 分離プール、FlashAttention タイリング IO は本解析モデルの対象外です。',
         },
       ],
-      footerNote: 'MA ZIYE による独立した解析ツール。仕様値は公開モデル構成とハードウェアデータシートに基づきます。',
+      footerNote: 'MA ZIYE による独立した解析ツール。仕様値は公開モデル構成とハードウェアデータシートに基づきます。時間単価は例なので、実際の価格に置き換えてください。',
     },
   },
 };

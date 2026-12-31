@@ -1,4 +1,4 @@
-"""Exact analytical Transformer inference physics and roofline model."""
+"""Analytical Transformer inference physics: exact memory sizes, roofline latency estimates."""
 
 from __future__ import annotations
 
@@ -190,14 +190,17 @@ def active_expert_fraction(model: ModelSpec, batch_size: int) -> float:
     For dense models this is always 1.0. For MoE models with E routed experts
     and K active per token, assuming uniform routing across a batch of B tokens:
       P(expert touched) = 1 - (1 - K/E)^B
-    blended with the non-routed dense backbone (approximated via active_params_b).
+    applied to the routed experts only. active_params_b already contains the K experts of one
+    token, so the split follows from the two published sizes:
+      params = always_read + routed,  active_params = always_read + routed * K/E
     """
     if not model.is_moe or model.n_routed_experts <= 0:
         return 1.0
     p_single = model.n_active_experts / model.n_routed_experts
-    p_routed_touched = 1.0 - ((1.0 - p_single) ** max(1, batch_size))
-    base_fraction = model.active_params_b / model.params_b
-    return min(1.0, base_fraction + (1.0 - base_fraction) * p_routed_touched)
+    if p_single >= 1.0:
+        return 1.0
+    routed_fraction = (1.0 - model.active_params_b / model.params_b) / (1.0 - p_single)
+    return 1.0 - routed_fraction * (1.0 - p_single) ** max(1, batch_size)
 
 
 def peak_compute_tflops(gpu: GPUSpec, weight_precision: Precision) -> float:
@@ -261,7 +264,7 @@ def _max_context_for_vram(
 
 
 def calculate(config: CalculationConfig) -> CalculationResult:
-    """Compute exact memory budget, roofline bottlenecks, latency, and cost."""
+    """Compute the memory budget, roofline bottlenecks, and estimated latency and cost."""
     if config.tp < 1:
         raise ValueError("tp must be >= 1")
     if config.context_length < 1:

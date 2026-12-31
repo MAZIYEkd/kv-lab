@@ -1,4 +1,4 @@
-"""kv-lab: Exact analytical Transformer inference physics and KV-cache sizing."""
+"""kv-lab: Analytical Transformer inference physics and KV-cache sizing."""
 
 from kv_lab.specs import (
     GPU_SPECS,
