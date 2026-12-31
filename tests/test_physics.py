@@ -271,6 +271,22 @@ def test_moe_active_expert_fraction_scales_with_batch() -> None:
     assert 0.0 < f1 < f16 < f128 <= 1.0
 
 
+@pytest.mark.parametrize("batch_size", [1, 8, 64])
+def test_moe_active_expert_fraction_matches_published_expert_sizes(batch_size: int) -> None:
+    """DeepSeek-V3: 58 MoE layers, 256 routed experts, each with three 7168 x 2048 matrices."""
+    moe = get_model("deepseek-v3-mla")
+    total = moe.params_b * 1e9
+    routed = 58 * 256 * 3 * 7168 * 2048
+    touched = 1.0 - (1.0 - 8 / 256) ** batch_size
+    expected = (total - routed + routed * touched) / total
+    assert active_expert_fraction(moe, batch_size) == pytest.approx(expected, rel=0.02)
+
+
+def test_moe_single_token_reads_exactly_the_active_parameters() -> None:
+    moe = get_model("deepseek-v3-mla")
+    assert active_expert_fraction(moe, 1) == pytest.approx(moe.active_params_b / moe.params_b)
+
+
 def test_cost_per_1m_tokens_scales_with_hourly_cost() -> None:
     c1 = calculate(CalculationConfig(model_id="llama-3.1-8b", gpu_id="h100-sxm-80gb", tp=1, hourly_cost_usd=2.0))
     c2 = calculate(CalculationConfig(model_id="llama-3.1-8b", gpu_id="h100-sxm-80gb", tp=1, hourly_cost_usd=4.0))

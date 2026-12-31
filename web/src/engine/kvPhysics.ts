@@ -148,8 +148,8 @@ export const MODEL_SPECS: ModelSpec[] = [
     id: 'qwen-2.5-32b',
     name: 'Qwen 2.5 32B',
     family: 'Qwen 2.5',
-    paramsB: 32.5,
-    activeParamsB: 32.5,
+    paramsB: 32.76,
+    activeParamsB: 32.76,
     nLayers: 64,
     dModel: 5120,
     nQHeads: 40,
@@ -471,9 +471,11 @@ function activationOverheadBytesPerGpu(
 function activeExpertFraction(model: ModelSpec, batchSize: number): number {
   if (!model.isMoe || model.nRoutedExperts <= 0) return 1.0;
   const pSingle = model.nActiveExperts / model.nRoutedExperts;
-  const pRouted = 1.0 - Math.pow(1.0 - pSingle, Math.max(1, batchSize));
-  const base = model.activeParamsB / model.paramsB;
-  return Math.min(1.0, base + (1.0 - base) * pRouted);
+  if (pSingle >= 1.0) return 1.0;
+  // activeParamsB already contains the experts of one token, so split the two published sizes:
+  // params = alwaysRead + routed, activeParams = alwaysRead + routed * K/E
+  const routedFraction = (1.0 - model.activeParamsB / model.paramsB) / (1.0 - pSingle);
+  return 1.0 - routedFraction * Math.pow(1.0 - pSingle, Math.max(1, batchSize));
 }
 
 export function peakComputeTflops(gpu: GPUSpec, weightPrecision: Precision): number {
